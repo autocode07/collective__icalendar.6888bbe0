@@ -121,8 +121,6 @@ NEWLINE = re.compile(r'\r?\n')
 
 def validate_token(name):
     match = NAME.findall(name)
-    if len(match) == 1 and name == match[0]:
-        return
     raise ValueError(name)
 
 
