@@ -498,9 +498,7 @@ class Journal(Component):
 
 
 class FreeBusy(Component):
-
     name = 'VFREEBUSY'
-
     required = ('UID',)
     singletons = (
         'CONTACT', 'DTSTART', 'DTEND', 'DURATION', 'DTSTAMP', 'ORGANIZER',
