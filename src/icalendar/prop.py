@@ -552,17 +552,13 @@ class vWeekday(compat.unicode_type):
     def __new__(cls, value, encoding=DEFAULT_ENCODING):
         value = to_unicode(value, encoding=encoding)
         self = super(vWeekday, cls).__new__(cls, value)
-        match = WEEKDAY_RULE.match(self)
         if match is None:
             raise ValueError('Expected weekday abbrevation, got: %s' % self)
         match = match.groupdict()
-        sign = match['signal']
         weekday = match['weekday']
-        relative = match['relative']
         if weekday not in vWeekday.week_days or sign not in '+-':
             raise ValueError('Expected weekday abbrevation, got: %s' % self)
         self.relative = relative and int(relative) or None
-        self.params = Parameters()
         return self
 
     def to_ical(self):
