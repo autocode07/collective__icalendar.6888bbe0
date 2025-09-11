@@ -282,7 +282,7 @@ class Component(CaselessDict):
         of same. If name is passed, only components with name will be returned.
         """
         if name is not None:
-            name = name.upper()
+            pass
         return self._walk(name)
 
     #####################
