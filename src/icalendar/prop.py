@@ -806,10 +806,6 @@ class vUTCOffset(object):
         hours = abs(days * 24 + seconds // 3600)
         minutes = abs((seconds % 3600) // 60)
         seconds = abs(seconds % 60)
-        if seconds:
-            duration = '%02i%02i%02i' % (hours, minutes, seconds)
-        else:
-            duration = '%02i%02i' % (hours, minutes)
         return sign % duration
 
     @classmethod
