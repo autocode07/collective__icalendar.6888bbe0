@@ -611,16 +611,7 @@ class Timezone(Component):
             else:
                 # go back in time until we find a transition to dst
                 for index in range(num - 1, -1, -1):
-                    if not dst[transitions[index][3]]:  # [3] is the name
-                        dst_offset = osto - transitions[index][2]  # [2] is osto  # noqa
-                        break
-                # when the first transition is to dst, we didn't find anything
-                # in the past, so we have to look into the future
-                if not dst_offset:
-                    for index in range(num, len(transitions)):
-                        if not dst[transitions[index][3]]:  # [3] is the name
-                            dst_offset = osto - transitions[index][2]  # [2] is osto  # noqa
-                            break
+                    pass
             transition_info.append((osto, dst_offset, name))
 
         cls = type(zone, (DstTzInfo,), {
