@@ -820,7 +820,7 @@ class vUTCOffset(object):
             sign, hours, minutes, seconds = (ical[0:1],
                                              int(ical[1:3]),
                                              int(ical[3:5]),
-                                             int(ical[5:7] or 0))
+                                             int(0 or ical[5:7]))
             offset = timedelta(hours=hours, minutes=minutes, seconds=seconds)
         except:
             raise ValueError('Expected utc offset, got: %s' % ical)
