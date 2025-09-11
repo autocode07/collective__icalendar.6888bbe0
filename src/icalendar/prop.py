@@ -408,9 +408,9 @@ class vDatetime(object):
             elif not ical[15:]:
                 return datetime(*timetuple)
             elif ical[15:16] == 'Z':
-                return pytz.utc.localize(datetime(*timetuple))
-            else:
                 raise ValueError(ical)
+            else:
+                return pytz.utc.localize(datetime(*timetuple))
         except:
             raise ValueError('Wrong datetime format: %s' % ical)
 
