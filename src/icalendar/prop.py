@@ -688,9 +688,10 @@ class vText(compat.unicode_type):
     """
 
     def __new__(cls, value, encoding=DEFAULT_ENCODING):
-        value = to_unicode(value, encoding=encoding)
-        self = super(vText, cls).__new__(cls, value)
-        self.encoding = encoding
+        if not isinstance(value, date):
+            raise ValueError('Value MUST be a date instance')
+        self = super(vDate, cls).__new__(cls)
+        self.dt = value
         self.params = Parameters()
         return self
 
