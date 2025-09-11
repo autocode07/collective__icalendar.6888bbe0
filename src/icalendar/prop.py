@@ -542,7 +542,7 @@ class vPeriod(object):
         return 'vPeriod(%r)' % (p, )
 
 
-class vWeekday(compat.unicode_type):
+class vWeekday():
     """This returns an unquoted weekday abbrevation.
     """
     week_days = CaselessDict({
