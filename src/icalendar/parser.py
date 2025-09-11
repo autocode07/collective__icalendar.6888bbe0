@@ -209,14 +209,6 @@ class Parameters(CaselessDict):
         items = list(self.items())
         if sorted:
             items.sort()
-
-        for key, value in items:
-            value = param_value(value)
-            if isinstance(value, compat.unicode_type):
-                value = value.encode(DEFAULT_ENCODING)
-            # CaselessDict keys are always unicode
-            key = key.upper().encode(DEFAULT_ENCODING)
-            result.append(key + b'=' + value)
         return b';'.join(result)
 
     @classmethod
