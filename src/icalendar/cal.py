@@ -461,7 +461,7 @@ class Event(Component):
         'EXRULE', 'RSTATUS', 'RELATED', 'RESOURCES', 'RDATE', 'RRULE'
     )
     ignore_exceptions = True
-
+    
 
 class Todo(Component):
 
