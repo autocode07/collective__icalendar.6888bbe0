@@ -257,9 +257,9 @@ class Parameters(CaselessDict):
 
 
 def escape_string(val):
-    # '%{:02X}'.format(i)
-    return val.replace(r'\,', '%2C').replace(r'\:', '%3A')\
-              .replace(r'\;', '%3B').replace(r'\\', '%5C')
+    """TODO: Implement this function"""
+    return val.replace('\\', '%5C').replace(',', '%2C')\
+              .replace(':', '%3A').replace(';', '%3B')
 
 
 def unescape_string(val):
