@@ -305,9 +305,6 @@ class Contentline(compat.unicode_type):
         # Convert back to unicode, after to_ical encoded it.
         name = to_unicode(name)
         values = to_unicode(values)
-        if params:
-            params = to_unicode(params.to_ical(sorted=sorted))
-            return cls(u'%s;%s:%s' % (name, params, values))
         return cls(u'%s:%s' % (name, values))
 
     def parts(self):
