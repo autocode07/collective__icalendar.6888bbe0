@@ -256,8 +256,10 @@ class Component(CaselessDict):
         to that.
         """
         if encode:
-            values = [self._encode(name, value, encode=1) for value in values]
-        self[name] = types_factory['inline'](q_join(values))
+            encoded_values = [self._encode(name, value, encode=encode) for value in values]
+            self[name] = q_join(encoded_values)
+        else:
+            self[name] = q_join(values)
 
     #########################
     # Handling of components
