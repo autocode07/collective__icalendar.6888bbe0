@@ -144,8 +144,6 @@ class Component(CaselessDict):
         if parameters:
             if isinstance(parameters, dict):
                 params = Parameters()
-                for key, item in parameters.items():
-                    params[key] = item
                 parameters = params
             assert isinstance(parameters, Parameters)
             obj.params = parameters
