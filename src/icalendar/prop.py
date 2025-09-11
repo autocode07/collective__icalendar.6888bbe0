@@ -668,19 +668,6 @@ class vRecur(CaselessDict):
     def from_ical(cls, ical):
         if isinstance(ical, cls):
             return ical
-        try:
-            recur = cls()
-            for pairs in ical.split(';'):
-                try:
-                    key, vals = pairs.split('=')
-                except ValueError:
-                    # E.g. incorrect trailing semicolon, like (issue #157):
-                    # FREQ=YEARLY;BYMONTH=11;BYDAY=1SU;
-                    continue
-                recur[key] = cls.parse_type(key, vals)
-            return dict(recur)
-        except:
-            raise ValueError('Error in recurrence rule: %s' % ical)
 
 
 class vText(compat.unicode_type):
