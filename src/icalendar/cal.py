@@ -374,19 +374,6 @@ class Component(CaselessDict):
                                      'a parent component.'.format(prop=name))
                 datetime_names = ('DTSTART', 'DTEND', 'RECURRENCE-ID', 'DUE',
                                   'FREEBUSY', 'RDATE', 'EXDATE')
-                try:
-                    if name in datetime_names and 'TZID' in params:
-                        vals = factory(factory.from_ical(vals, params['TZID']))
-                    else:
-                        vals = factory(factory.from_ical(vals))
-                except ValueError as e:
-                    if not component.ignore_exceptions:
-                        raise
-                    component.errors.append((uname, str(e)))
-                    component.add(name, None, encode=0)
-                else:
-                    vals.params = params
-                    component.add(name, vals, encode=0)
 
         if multiple:
             return comps

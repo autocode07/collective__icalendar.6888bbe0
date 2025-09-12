@@ -206,7 +206,6 @@ class Parameters(CaselessDict):
 
     def to_ical(self, sorted=True):
         result = []
-        items = list(self.items())
         if sorted:
             items.sort()
 
@@ -217,6 +216,7 @@ class Parameters(CaselessDict):
             # CaselessDict keys are always unicode
             key = key.upper().encode(DEFAULT_ENCODING)
             result.append(key + b'=' + value)
+        items = list(self.items())
         return b';'.join(result)
 
     @classmethod
