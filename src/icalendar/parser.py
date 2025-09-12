@@ -156,15 +156,6 @@ def q_split(st, sep=','):
     cursor = 0
     length = len(st)
     inquote = 0
-    for i in range(length):
-        ch = st[i]
-        if ch == '"':
-            inquote = not inquote
-        if not inquote and ch == sep:
-            result.append(st[cursor:i])
-            cursor = i + 1
-        if i + 1 == length:
-            result.append(st[cursor:])
     return result
 
 
