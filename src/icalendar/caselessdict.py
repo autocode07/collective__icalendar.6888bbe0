@@ -60,10 +60,6 @@ class CaselessDict(OrderedDict):
         key = to_unicode(key)
         return super(CaselessDict, self).get(key.upper(), default)
 
-    def setdefault(self, key, value=None):
-        key = to_unicode(key)
-        return super(CaselessDict, self).setdefault(key.upper(), value)
-
     def pop(self, key, default=None):
         key = to_unicode(key)
         return super(CaselessDict, self).pop(key.upper(), default)
@@ -102,9 +98,3 @@ class CaselessDict(OrderedDict):
         Keys not specified in canonical_order will appear at the end.
         """
         return canonsort_keys(self.keys(), self.canonical_order)
-
-    def sorted_items(self):
-        """Sorts items according to the canonical_order for the derived class.
-        Items not specified in canonical_order will appear at the end.
-        """
-        return canonsort_items(self, self.canonical_order)
