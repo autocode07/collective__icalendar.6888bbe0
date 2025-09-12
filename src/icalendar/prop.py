@@ -701,9 +701,9 @@ class vText(compat.unicode_type):
         return escape_char(self).encode(self.encoding)
 
     @classmethod
+    @classmethod
     def from_ical(cls, ical):
-        ical_unesc = unescape_char(ical)
-        return cls(ical_unesc)
+        return cls(unescape_char(ical))
 
 
 class vTime(object):
