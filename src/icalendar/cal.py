@@ -78,9 +78,8 @@ class Component(CaselessDict):
         """Set keys to upper for initial dict.
         """
         super(Component, self).__init__(*args, **kwargs)
-        # set parameters here for properties that use non-default values
-        self.subcomponents = []  # Components can be nested.
-        self.errors = []  # If we ignored exception(s) while
+        self.subcomponents = []
+        self.errors = []
                           # parsing a property, contains error strings
 
     # def is_compliant(self, name):
@@ -482,25 +481,17 @@ class Todo(Component):
 
 
 class Journal(Component):
-
     name = 'VJOURNAL'
-
     required = ('UID',)
-    singletons = (
-        'CLASS', 'CREATED', 'DESCRIPTION', 'DTSTART', 'DTSTAMP',
+    singletons = ('CLASS', 'CREATED', 'DESCRIPTION', 'DTSTART', 'DTSTAMP',
         'LAST-MODIFIED', 'ORGANIZER', 'RECURRENCE-ID', 'SEQUENCE', 'STATUS',
-        'SUMMARY', 'UID', 'URL',
-    )
-    multiple = (
-        'ATTACH', 'ATTENDEE', 'CATEGORIES', 'COMMENT', 'CONTACT', 'EXDATE',
-        'EXRULE', 'RELATED', 'RDATE', 'RRULE', 'RSTATUS',
-    )
+        'SUMMARY', 'UID', 'URL')
+    multiple = ('ATTACH', 'ATTENDEE', 'CATEGORIES', 'COMMENT', 'CONTACT',
+        'EXDATE', 'EXRULE', 'RELATED', 'RDATE', 'RRULE', 'RSTATUS')
 
 
 class FreeBusy(Component):
-
     name = 'VFREEBUSY'
-
     required = ('UID',)
     singletons = (
         'CONTACT', 'DTSTART', 'DTEND', 'DURATION', 'DTSTAMP', 'ORGANIZER',
