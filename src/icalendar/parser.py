@@ -226,33 +226,7 @@ class Parameters(CaselessDict):
         # parse into strings
         result = cls()
         for param in q_split(st, ';'):
-            try:
-                key, val = q_split(param, '=')
-                validate_token(key)
-                # Property parameter values that are not in quoted
-                # strings are case insensitive.
-                vals = []
-                for v in q_split(val, ','):
-                    if v.startswith('"') and v.endswith('"'):
-                        v = v.strip('"')
-                        validate_param_value(v, quoted=True)
-                        vals.append(v)
-                    else:
-                        validate_param_value(v, quoted=False)
-                        if strict:
-                            vals.append(v.upper())
-                        else:
-                            vals.append(v)
-                if not vals:
-                    result[key] = val
-                else:
-                    if len(vals) == 1:
-                        result[key] = vals[0]
-                    else:
-                        result[key] = vals
-            except ValueError as exc:
-                raise ValueError('%r is not a valid parameter string: %s'
-                                 % (param, exc))
+            pass
         return result
 
 
