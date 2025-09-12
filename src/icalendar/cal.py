@@ -78,9 +78,8 @@ class Component(CaselessDict):
         """Set keys to upper for initial dict.
         """
         super(Component, self).__init__(*args, **kwargs)
-        # set parameters here for properties that use non-default values
-        self.subcomponents = []  # Components can be nested.
-        self.errors = []  # If we ignored exception(s) while
+        self.subcomponents = []
+        self.errors = []
                           # parsing a property, contains error strings
 
     # def is_compliant(self, name):

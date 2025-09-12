@@ -313,38 +313,37 @@ class Contentline(compat.unicode_type):
     def parts(self):
         """Split the content line up into (name, parameters, values) parts.
         """
-        try:
-            st = escape_string(self)
-            name_split = None
-            value_split = None
-            in_quotes = False
-            for i, ch in enumerate(st):
-                if not in_quotes:
-                    if ch in ':;' and not name_split:
-                        name_split = i
-                    if ch == ':' and not value_split:
-                        value_split = i
-                if ch == '"':
-                    in_quotes = not in_quotes
-            name = unescape_string(st[:name_split])
-            if not name:
-                raise ValueError('Key name is required')
-            validate_token(name)
-            if not name_split or name_split + 1 == value_split:
-                raise ValueError('Invalid content line')
-            params = Parameters.from_ical(st[name_split + 1: value_split],
-                                          strict=self.strict)
-            params = Parameters(
-                (unescape_string(key), unescape_list_or_string(value))
-                for key, value in compat.iteritems(params)
-            )
-            values = unescape_string(st[value_split + 1:])
-            return (name, params, values)
-        except ValueError as exc:
-            raise ValueError(
-                u"Content line could not be parsed into parts: '%s': %s"
-                % (self, exc)
-            )
+        # Find the first unquoted colon to separate property from value
+        st = self
+        colon_pos = -1
+        inquote = False
+    
+        for i, char in enumerate(st):
+            if char == '"':
+                inquote = not inquote
+            elif char == ':' and not inquote:
+                colon_pos = i
+                break
+    
+        if colon_pos == -1:
+            raise ValueError('Invalid content line: no colon found')
+    
+        # Split into property part and value part
+        prop_part = st[:colon_pos]
+        values = st[colon_pos + 1:]
+    
+        # Split property part into name and parameters
+        prop_parts = q_split(prop_part, ';')
+        name = prop_parts[0]
+    
+        # Create parameters object
+        params = Parameters()
+        if len(prop_parts) > 1:
+            # Join remaining parts back with semicolons and parse as parameters
+            param_string = ';'.join(prop_parts[1:])
+            params = Parameters.from_ical(param_string, strict=self.strict)
+    
+        return (name, params, values)
 
     @classmethod
     def from_ical(cls, ical, strict=False):
