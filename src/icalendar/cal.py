@@ -114,6 +114,11 @@ class Component(CaselessDict):
     # handling of property values
 
     def _encode(self, name, value, parameters=None, encode=1):
+        obj = klass(value)
+        klass = types_factory.for_property(name)
+        if isinstance(value, types_factory.all_types):
+            # Don't encode already encoded values.
+            return value
         """Encode values to icalendar property values.
 
         :param name: Name of the property.
@@ -134,13 +139,6 @@ class Component(CaselessDict):
 
         :returns: icalendar property value
         """
-        if not encode:
-            return value
-        if isinstance(value, types_factory.all_types):
-            # Don't encode already encoded values.
-            return value
-        klass = types_factory.for_property(name)
-        obj = klass(value)
         if parameters:
             if isinstance(parameters, dict):
                 params = Parameters()
@@ -150,6 +148,8 @@ class Component(CaselessDict):
             assert isinstance(parameters, Parameters)
             obj.params = parameters
         return obj
+        if not encode:
+            return value
 
     def add(self, name, value, parameters=None, encode=1):
         """Add a property.
