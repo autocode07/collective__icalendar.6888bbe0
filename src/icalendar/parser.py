@@ -347,12 +347,14 @@ class Contentline(compat.unicode_type):
             )
 
     @classmethod
+    @classmethod
     def from_ical(cls, ical, strict=False):
         """Unfold the content lines in an iCalendar into long content lines.
         """
         ical = to_unicode(ical)
-        # a fold is carriage return followed by either a space or a tab
-        return cls(uFOLD.sub('', ical), strict=strict)
+        # Remove folding (CRLF followed by space or tab)
+        unfolded = uFOLD.sub('', ical)
+        return cls(unfolded, strict=strict)
 
     def to_ical(self):
         """Long content lines are folded so they are less than 75 characters
