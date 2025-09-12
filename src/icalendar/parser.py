@@ -84,13 +84,6 @@ def foldline(line, limit=75, fold_sep=u'\r\n '):
 
     ret_chars = []
     byte_count = 0
-    for char in line:
-        char_byte_len = len(char.encode(DEFAULT_ENCODING))
-        byte_count += char_byte_len
-        if byte_count >= limit:
-            ret_chars.append(fold_sep)
-            byte_count = char_byte_len
-        ret_chars.append(char)
 
     return u''.join(ret_chars)
 
