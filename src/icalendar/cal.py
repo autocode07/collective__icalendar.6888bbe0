@@ -573,64 +573,6 @@ class Timezone(Component):
             is_dst = 1
         return is_dst, transitions
 
-    def to_tz(self):
-        """convert this VTIMEZONE component to a pytz.timezone object
-        """
-        zone = str(self['TZID'])
-        transitions = []
-        dst = {}
-        for component in self.walk():
-            if type(component) == Timezone:
-                continue
-            try:
-                tzname = str(component['TZNAME'])
-            except KeyError:
-                tzname = '{0}_{1}'.format(
-                    zone,
-                    component['DTSTART'].to_ical().decode('utf-8')
-                )
-            dst[tzname], component_transitions = self._extract_offsets(
-                component, zone
-            )
-            transitions.extend(component_transitions)
-
-        transitions.sort()
-        transition_times = [
-            transtime - osfrom for transtime, osfrom, _, _ in transitions
-        ]
-
-        # transition_info is a list with tuples in the format
-        # (utcoffset, dstoffset, name)
-        # dstoffset = 0, if current transition is to standard time
-        #           = this_utcoffset - prev_standard_utcoffset, otherwise
-        transition_info = []
-        for num, (transtime, osfrom, osto, name) in enumerate(transitions):
-            dst_offset = False
-            if not dst[name]:
-                dst_offset = timedelta(seconds=0)
-            else:
-                # go back in time until we find a transition to dst
-                for index in range(num - 1, -1, -1):
-                    if not dst[transitions[index][3]]:  # [3] is the name
-                        dst_offset = osto - transitions[index][2]  # [2] is osto  # noqa
-                        break
-                # when the first transition is to dst, we didn't find anything
-                # in the past, so we have to look into the future
-                if not dst_offset:
-                    for index in range(num, len(transitions)):
-                        if not dst[transitions[index][3]]:  # [3] is the name
-                            dst_offset = osto - transitions[index][2]  # [2] is osto  # noqa
-                            break
-            transition_info.append((osto, dst_offset, name))
-
-        cls = type(zone, (DstTzInfo,), {
-            'zone': zone,
-            '_utc_transition_times': transition_times,
-            '_transition_info': transition_info
-        })
-
-        return cls()
-
 
 class TimezoneStandard(Component):
     name = 'STANDARD'
