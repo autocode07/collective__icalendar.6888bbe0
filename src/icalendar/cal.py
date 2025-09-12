@@ -108,6 +108,7 @@ class Component(CaselessDict):
 
     @property
     def is_broken(self):
+        """Returns True if component has parsing errors, False otherwise."""
         return bool(self.errors)
 
     #############################
