@@ -666,21 +666,30 @@ class vRecur(CaselessDict):
 
     @classmethod
     def from_ical(cls, ical):
-        if isinstance(ical, cls):
-            return ical
-        try:
-            recur = cls()
-            for pairs in ical.split(';'):
-                try:
-                    key, vals = pairs.split('=')
-                except ValueError:
-                    # E.g. incorrect trailing semicolon, like (issue #157):
-                    # FREQ=YEARLY;BYMONTH=11;BYDAY=1SU;
-                    continue
-                recur[key] = cls.parse_type(key, vals)
-            return dict(recur)
-        except:
-            raise ValueError('Error in recurrence rule: %s' % ical)
+        """TODO: Implement this function"""
+        if not ical:
+            return cls()
+    
+        recur_dict = {}
+    
+        # Split by semicolon to get key=value pairs
+        for part in ical.split(';'):
+            if '=' not in part:
+                continue
+        
+            key, value = part.split('=', 1)
+            key = key.upper()
+        
+            # Parse the value using the appropriate type parser
+            parsed_values = cls.parse_type(key, value)
+        
+            # If only one value, store it directly; otherwise store as list
+            if len(parsed_values) == 1:
+                recur_dict[key] = parsed_values[0]
+            else:
+                recur_dict[key] = parsed_values
+    
+        return cls(recur_dict)
 
 
 class vText(compat.unicode_type):
@@ -701,9 +710,9 @@ class vText(compat.unicode_type):
         return escape_char(self).encode(self.encoding)
 
     @classmethod
+    @classmethod
     def from_ical(cls, ical):
-        ical_unesc = unescape_char(ical)
-        return cls(ical_unesc)
+        return cls(unescape_char(ical))
 
 
 class vTime(object):
