@@ -482,25 +482,17 @@ class Todo(Component):
 
 
 class Journal(Component):
-
     name = 'VJOURNAL'
-
     required = ('UID',)
-    singletons = (
-        'CLASS', 'CREATED', 'DESCRIPTION', 'DTSTART', 'DTSTAMP',
+    singletons = ('CLASS', 'CREATED', 'DESCRIPTION', 'DTSTART', 'DTSTAMP',
         'LAST-MODIFIED', 'ORGANIZER', 'RECURRENCE-ID', 'SEQUENCE', 'STATUS',
-        'SUMMARY', 'UID', 'URL',
-    )
-    multiple = (
-        'ATTACH', 'ATTENDEE', 'CATEGORIES', 'COMMENT', 'CONTACT', 'EXDATE',
-        'EXRULE', 'RELATED', 'RDATE', 'RRULE', 'RSTATUS',
-    )
+        'SUMMARY', 'UID', 'URL')
+    multiple = ('ATTACH', 'ATTENDEE', 'CATEGORIES', 'COMMENT', 'CONTACT',
+        'EXDATE', 'EXRULE', 'RELATED', 'RDATE', 'RRULE', 'RSTATUS')
 
 
 class FreeBusy(Component):
-
     name = 'VFREEBUSY'
-
     required = ('UID',)
     singletons = (
         'CONTACT', 'DTSTART', 'DTEND', 'DURATION', 'DTSTAMP', 'ORGANIZER',
