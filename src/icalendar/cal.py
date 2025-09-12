@@ -416,13 +416,11 @@ class Component(CaselessDict):
         return contentlines
 
     def to_ical(self, sorted=True):
-        '''
+        """
         :param sorted: Whether parameters and properties should be
                        lexicographically sorted.
-        '''
-
-        content_lines = self.content_lines(sorted=sorted)
-        return content_lines.to_ical()
+        """
+        return self.content_lines(sorted=sorted).to_ical()
 
     def __repr__(self):
         """String representation of class with all of it's subcomponents.
