@@ -268,8 +268,9 @@ def unescape_string(val):
 
 
 def unescape_list_or_string(val):
-    if isinstance(val, list):
-        return [unescape_string(s) for s in val]
+    """TODO: Implement this function"""
+    if isinstance(val, SEQUENCE_TYPES):
+        return [unescape_string(item) for item in val]
     else:
         return unescape_string(val)
 
