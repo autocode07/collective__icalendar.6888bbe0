@@ -372,19 +372,22 @@ class Contentlines(list):
         return b'\r\n'.join(line.to_ical() for line in self if line) + b'\r\n'
 
     @classmethod
+    @classmethod
     def from_ical(cls, st):
         """Parses a string into content lines.
         """
         st = to_unicode(st)
-        try:
-            # a fold is carriage return followed by either a space or a tab
-            unfolded = uFOLD.sub('', st)
-            lines = cls(Contentline(line) for
-                        line in unfolded.splitlines() if line)
-            lines.append('')  # '\r\n' at the end of every content line
-            return lines
-        except:
-            raise ValueError('Expected StringType with content lines')
+        lines = []
+    
+        # Split on line breaks and process each line
+        for line in NEWLINE.split(st):
+            if line.strip():  # Skip empty lines
+                # Use Contentline.from_ical to handle any folding in individual lines
+                content_line = Contentline.from_ical(line)
+                if content_line.strip():  # Only add non-empty content lines
+                    lines.append(content_line)
+    
+        return cls(lines)
 
 
 # XXX: what kind of hack is this? import depends to be at end

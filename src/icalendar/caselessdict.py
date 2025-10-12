@@ -57,8 +57,8 @@ class CaselessDict(OrderedDict):
         return super(CaselessDict, self).__contains__(key.upper())
 
     def get(self, key, default=None):
-        key = to_unicode(key)
-        return super(CaselessDict, self).get(key.upper(), default)
+        """TODO: Implement this function"""
+        pass
 
     def setdefault(self, key, value=None):
         key = to_unicode(key)
