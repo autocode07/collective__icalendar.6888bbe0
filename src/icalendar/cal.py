@@ -522,6 +522,9 @@ class Timezone(Component):
         :param zone: the name of the zone, used for constructing a TZNAME if
                      this component has none
         """
+        is_dst = component.name == 'DAYLIGHT'
+    
+        # Get the timezone name
         try:
             tzname = str(component['TZNAME'])
         except KeyError:
@@ -529,48 +532,46 @@ class Timezone(Component):
                 zone,
                 component['DTSTART'].to_ical().decode('utf-8')
             )
-        offsetfrom = component['TZOFFSETFROM'].td
-        offsetto = component['TZOFFSETTO'].td
+    
+        # Extract offsets
+        offset_from = component['TZOFFSETFROM'].td
+        offset_to = component['TZOFFSETTO'].td
         dtstart = component['DTSTART'].dt
-
-        # offsets need to be rounded to the next minute, we might loose up
-        # to 30 seconds accuracy, but it can't be helped (datetime
-        # supposedly cannot handle smaller offsets)
-        offsetto_s = int((offsetto.seconds + 30) / 60) * 60
-        offsetto = timedelta(days=offsetto.days, seconds=offsetto_s)
-        offsetfrom_s = int((offsetfrom.seconds + 30) / 60) * 60
-        offsetfrom = timedelta(days=offsetfrom.days, seconds=offsetfrom_s)
-
-        # expand recurrences
+    
+        transitions = []
+    
+        # Handle the base transition
+        transitions.append((dtstart, offset_from, offset_to, tzname))
+    
+        # Handle recurrence rule if present
         if 'RRULE' in component:
-            rrulestr = component['RRULE'].to_ical().decode('utf-8')
-            rrule = dateutil.rrule.rrulestr(rrulestr, dtstart=dtstart)
-            if not set(['UNTIL', 'COUNT']).intersection(
-                    component['RRULE'].keys()):
-                # pytz.timezones don't know any transition dates after 2038
-                # either
-                rrule._until = datetime(2038, 12, 31)
-            elif rrule._until.tzinfo:
-                rrule._until = rrule._until.replace(tzinfo=None)
-            transtimes = rrule
-        # or rdates
-        elif 'RDATE' in component:
-            if not isinstance(component['RDATE'], list):
-                rdates = [component['RDATE']]
+            rrule_value = component['RRULE']
+            # Create rrule starting from dtstart
+            rrule = dateutil.rrule.rrulestr(rrule_value.to_ical().decode('utf-8'), dtstart=dtstart)
+        
+            # Generate transitions for the next several years (limit to prevent infinite generation)
+            # We'll generate up to 200 occurrences or until year 2037 (to match pytz limitations)
+            count = 0
+            for dt in rrule:
+                if count == 0:  # Skip first occurrence as it's already added
+                    count += 1
+                    continue
+                if count >= 200 or dt.year > 2037:
+                    break
+                transitions.append((dt, offset_from, offset_to, tzname))
+                count += 1
+    
+        # Handle additional dates if present
+        if 'RDATE' in component:
+            rdate = component['RDATE']
+            if hasattr(rdate, 'dts'):
+                # Multiple dates
+                for dt in rdate.dts:
+                    transitions.append((dt.dt, offset_from, offset_to, tzname))
             else:
-                rdates = component['RDATE']
-            transtimes = [dtstart] + [leaf.dt for tree in rdates for
-                                      leaf in tree.dts]
-        else:
-            transtimes = [dtstart]
-
-        transitions = [(transtime, offsetfrom, offsetto, tzname) for
-                       transtime in set(transtimes)]
-
-        if component.name == 'STANDARD':
-            is_dst = 0
-        elif component.name == 'DAYLIGHT':
-            is_dst = 1
+                # Single date
+                transitions.append((rdate.dt, offset_from, offset_to, tzname))
+    
         return is_dst, transitions
 
     def to_tz(self):
