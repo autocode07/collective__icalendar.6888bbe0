@@ -659,10 +659,10 @@ class Calendar(Component):
     """This is the base object for an iCalendar file.
     """
     name = 'VCALENDAR'
-    canonical_order = ('VERSION', 'PRODID', 'CALSCALE', 'METHOD',)
-    required = ('prodid', 'version', )
-    singletons = ('prodid', 'version', )
-    multiple = ('calscale', 'method', )
+    canonical_order = 'VERSION', 'PRODID', 'CALSCALE', 'METHOD'
+    required = 'prodid', 'version'
+    singletons = 'prodid', 'version'
+    multiple = 'calscale', 'method'
 
 # These are read only singleton, so one instance is enough for the module
 types_factory = TypesFactory()
