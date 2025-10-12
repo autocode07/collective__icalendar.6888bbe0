@@ -281,84 +281,106 @@ class Contentline(compat.unicode_type):
     """A content line is basically a string that can be folded and parsed into
     parts.
     """
+
     def __new__(cls, value, strict=False, encoding=DEFAULT_ENCODING):
-        value = to_unicode(value, encoding=encoding)
-        assert u'\n' not in value, ('Content line can not contain unescaped '
-                                    'new line characters.')
-        self = super(Contentline, cls).__new__(cls, value)
-        self.strict = strict
-        return self
+        """TODO: Implement this function"""
+        if isinstance(value, compat.bytes_type):
+            value = value.decode(encoding)
+        value = to_unicode(value)
+        instance = compat.unicode_type.__new__(cls, value)
+        instance.strict = strict
+        return instance
 
     @classmethod
     def from_parts(cls, name, params, values, sorted=True):
         """Turn a parts into a content line.
         """
-        assert isinstance(params, Parameters)
-        if hasattr(values, 'to_ical'):
-            values = values.to_ical()
-        else:
-            values = vText(values).to_ical()
-        # elif isinstance(values, basestring):
-        #    values = escape_char(values)
-
-        # TODO: after unicode only, remove this
-        # Convert back to unicode, after to_ical encoded it.
-        name = to_unicode(name)
-        values = to_unicode(values)
+        if isinstance(name, compat.bytes_type):
+            name = name.decode(DEFAULT_ENCODING)
+        name = to_unicode(name).upper()
+        
+        # Handle parameters
         if params:
-            params = to_unicode(params.to_ical(sorted=sorted))
-            return cls(u'%s;%s:%s' % (name, params, values))
-        return cls(u'%s:%s' % (name, values))
+            if isinstance(params, Parameters):
+                params_str = params.to_ical(sorted=sorted).decode(DEFAULT_ENCODING)
+            else:
+                # Convert dict to Parameters object
+                p = Parameters()
+                p.update(params)
+                params_str = p.to_ical(sorted=sorted).decode(DEFAULT_ENCODING)
+            name = name + ';' + params_str
+        
+        # Handle values
+        if isinstance(values, compat.bytes_type):
+            values = values.decode(DEFAULT_ENCODING)
+        values = to_unicode(values)
+        
+        contentline = name + ':' + values
+        return cls(contentline)
 
     def parts(self):
         """Split the content line up into (name, parameters, values) parts.
         """
-        try:
-            st = escape_string(self)
-            name_split = None
-            value_split = None
-            in_quotes = False
-            for i, ch in enumerate(st):
-                if not in_quotes:
-                    if ch in ':;' and not name_split:
-                        name_split = i
-                    if ch == ':' and not value_split:
-                        value_split = i
-                if ch == '"':
-                    in_quotes = not in_quotes
-            name = unescape_string(st[:name_split])
-            if not name:
-                raise ValueError('Key name is required')
-            validate_token(name)
-            if not name_split or name_split + 1 == value_split:
-                raise ValueError('Invalid content line')
-            params = Parameters.from_ical(st[name_split + 1: value_split],
-                                          strict=self.strict)
-            params = Parameters(
-                (unescape_string(key), unescape_list_or_string(value))
-                for key, value in compat.iteritems(params)
-            )
-            values = unescape_string(st[value_split + 1:])
-            return (name, params, values)
-        except ValueError as exc:
-            raise ValueError(
-                u"Content line could not be parsed into parts: '%s': %s"
-                % (self, exc)
-            )
+        # Find the first unescaped colon
+        st = compat.unicode_type(self)
+        
+        # Split on first colon that's not escaped
+        colon_idx = -1
+        i = 0
+        while i < len(st):
+            if st[i] == ':':
+                # Check if it's escaped by counting preceding backslashes
+                backslash_count = 0
+                j = i - 1
+                while j >= 0 and st[j] == '\\':
+                    backslash_count += 1
+                    j -= 1
+                # If even number of backslashes (including 0), colon is not escaped
+                if backslash_count % 2 == 0:
+                    colon_idx = i
+                    break
+            i += 1
+        
+        if colon_idx == -1:
+            raise ValueError('Content line does not contain a colon')
+        
+        prop_part = st[:colon_idx]
+        values = st[colon_idx + 1:]
+        
+        # Split property part into name and parameters
+        if ';' in prop_part:
+            # Find first semicolon
+            semi_idx = prop_part.find(';')
+            name = prop_part[:semi_idx]
+            params_str = prop_part[semi_idx + 1:]
+            params = Parameters.from_ical(params_str, strict=getattr(self, 'strict', False))
+        else:
+            name = prop_part
+            params = Parameters()
+        
+        return (name, params, values)
 
     @classmethod
     def from_ical(cls, ical, strict=False):
         """Unfold the content lines in an iCalendar into long content lines.
         """
+        if isinstance(ical, compat.bytes_type):
+            ical = ical.decode(DEFAULT_ENCODING)
+        
         ical = to_unicode(ical)
-        # a fold is carriage return followed by either a space or a tab
-        return cls(uFOLD.sub('', ical), strict=strict)
+        # Unfold lines - remove CRLF followed by space or tab
+        unfolded = uFOLD.sub('', ical)
+        return cls(unfolded, strict=strict)
 
     def to_ical(self):
         """Long content lines are folded so they are less than 75 characters
         wide.
         """
-        return foldline(self).encode(DEFAULT_ENCODING)
+        # Convert to bytes and fold
+        content_bytes = compat.unicode_type(self).encode(DEFAULT_ENCODING)
+        # Fold the line
+        folded = foldline(compat.unicode_type(self))
+        return folded.encode(DEFAULT_ENCODING)
 
 
 class Contentlines(list):
