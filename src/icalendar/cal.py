@@ -634,9 +634,9 @@ class Timezone(Component):
 
 class TimezoneStandard(Component):
     name = 'STANDARD'
-    required = ('DTSTART', 'TZOFFSETTO', 'TZOFFSETFROM')
-    singletons = ('DTSTART', 'TZOFFSETTO', 'TZOFFSETFROM', 'RRULE')
-    multiple = ('COMMENT', 'RDATE', 'TZNAME')
+    required = 'DTSTART', 'TZOFFSETTO', 'TZOFFSETFROM'
+    singletons = 'DTSTART', 'TZOFFSETTO', 'TZOFFSETFROM', 'RRULE'
+    multiple = 'COMMENT', 'RDATE', 'TZNAME'
 
 
 class TimezoneDaylight(Component):

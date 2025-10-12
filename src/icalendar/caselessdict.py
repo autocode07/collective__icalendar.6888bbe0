@@ -45,6 +45,7 @@ class CaselessDict(OrderedDict):
         return super(CaselessDict, self).__getitem__(key.upper())
 
     def __setitem__(self, key, value):
+        """TODO: Implement this function"""
         key = to_unicode(key)
         super(CaselessDict, self).__setitem__(key.upper(), value)
 
