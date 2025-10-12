@@ -272,58 +272,49 @@ class vDDDTypes(object):
     cannot be confused, and often values can be of either types.
     So this is practical.
     """
-    def __init__(self, dt):
-        if not isinstance(dt, (datetime, date, timedelta, time)):
-            raise ValueError('You must use datetime, date, timedelta or time')
-        if isinstance(dt, datetime):
-            self.params = Parameters({'value': 'DATE-TIME'})
-        elif isinstance(dt, date):
-            self.params = Parameters({'value': 'DATE'})
-        elif isinstance(dt, time):
-            self.params = Parameters({'value': 'TIME'})
 
-        if (isinstance(dt, datetime) or isinstance(dt, time))\
-                and getattr(dt, 'tzinfo', False):
-            tzinfo = dt.tzinfo
-            if tzinfo is not pytz.utc and\
-               (tzutc is None or not isinstance(tzinfo, tzutc)):
-                # set the timezone as a parameter to the property
-                tzid = tzid_from_dt(dt)
-                if tzid:
-                    self.params.update({'TZID': tzid})
-        self.dt = dt
+    def __init__(self, dt):
+        if isinstance(dt, timedelta):
+            self.ical_obj = vDuration(dt)
+        elif isinstance(dt, datetime):
+            self.ical_obj = vDatetime(dt)
+        elif isinstance(dt, date):
+            self.ical_obj = vDate(dt)
+        else:
+            raise ValueError('vDDDTypes must be initialized with date, datetime, or timedelta')
+        
+        # Copy parameters from the wrapped object
+        self.params = self.ical_obj.params
 
     def to_ical(self):
-        dt = self.dt
-        if isinstance(dt, datetime):
-            return vDatetime(dt).to_ical()
-        elif isinstance(dt, date):
-            return vDate(dt).to_ical()
-        elif isinstance(dt, timedelta):
-            return vDuration(dt).to_ical()
-        elif isinstance(dt, time):
-            return vTime(dt).to_ical()
-        else:
-            raise ValueError('Unknown date type')
+        return self.ical_obj.to_ical()
 
     @classmethod
     def from_ical(cls, ical, timezone=None):
-        if isinstance(ical, cls):
-            return ical.dt
-        u = ical.upper()
-        if u.startswith(('P', '-P', '+P')):
+        # Try to determine the type based on the format
+        ical = ical.strip()
+        
+        # Duration format starts with 'P' or '-P' or '+P'
+        if ical.startswith('P') or ical.startswith('-P') or ical.startswith('+P'):
             return vDuration.from_ical(ical)
-
-        if len(ical) in (15, 16):
-            return vDatetime.from_ical(ical, timezone=timezone)
-        elif len(ical) == 8:
+        
+        # DateTime format has 'T' in it (YYYYMMDDTHHMMSS or YYYYMMDDTHHMMSSZ)
+        elif 'T' in ical:
+            return vDatetime.from_ical(ical, timezone)
+        
+        # Date format is just YYYYMMDD (8 characters, all digits)
+        elif len(ical) == 8 and ical.isdigit():
             return vDate.from_ical(ical)
-        elif len(ical) in (6, 7):
-            return vTime.from_ical(ical)
+        
         else:
-            raise ValueError(
-                "Expected datetime, date, or time, got: '%s'" % ical
-            )
+            # Default to trying datetime first, then date
+            try:
+                return vDatetime.from_ical(ical, timezone)
+            except:
+                try:
+                    return vDate.from_ical(ical)
+                except:
+                    raise ValueError('Unable to parse as date, datetime, or duration: %s' % ical)
 
 
 class vDate(object):
