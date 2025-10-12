@@ -160,21 +160,43 @@ class vBoolean(int):
     BOOL_MAP = CaselessDict({'true': True, 'false': False})
 
     def __new__(cls, *args, **kwargs):
-        self = super(vBoolean, cls).__new__(cls, *args, **kwargs)
+        if args:
+            value = args[0]
+            # Convert the value to boolean first, then to int
+            if isinstance(value, bool):
+                bool_val = value
+            elif isinstance(value, int):
+                bool_val = bool(value)
+            elif isinstance(value, str):
+                # Handle string input like "TRUE", "FALSE", etc.
+                bool_val = cls.BOOL_MAP.get(value.lower(), bool(value))
+            else:
+                bool_val = bool(value)
+            
+            # Create int instance (True->1, False->0)
+            self = super(vBoolean, cls).__new__(cls, int(bool_val))
+        else:
+            self = super(vBoolean, cls).__new__(cls, 0)
+        
         self.params = Parameters()
         return self
 
     def to_ical(self):
         if self:
             return b'TRUE'
-        return b'FALSE'
+        else:
+            return b'FALSE'
 
     @classmethod
     def from_ical(cls, ical):
-        try:
-            return cls.BOOL_MAP[ical]
-        except:
-            raise ValueError("Expected 'TRUE' or 'FALSE'. Got %s" % ical)
+        if isinstance(ical, bytes):
+            ical = ical.decode('utf-8')
+        
+        ical_lower = ical.lower()
+        if ical_lower in cls.BOOL_MAP:
+            return cls.BOOL_MAP[ical_lower]
+        else:
+            raise ValueError('Expected boolean value, got: %s' % ical)
 
 
 class vCalAddress(compat.unicode_type):
@@ -579,34 +601,22 @@ class vWeekday(compat.unicode_type):
 class vFrequency(compat.unicode_type):
     """A simple class that catches illegal values.
     """
-
-    frequencies = CaselessDict({
-        "SECONDLY": "SECONDLY",
-        "MINUTELY": "MINUTELY",
-        "HOURLY": "HOURLY",
-        "DAILY": "DAILY",
-        "WEEKLY": "WEEKLY",
-        "MONTHLY": "MONTHLY",
-        "YEARLY": "YEARLY",
-    })
+    frequencies = CaselessDict({'SECONDLY': 'SECONDLY', 'MINUTELY':
+        'MINUTELY', 'HOURLY': 'HOURLY', 'DAILY': 'DAILY', 'WEEKLY':
+        'WEEKLY', 'MONTHLY': 'MONTHLY', 'YEARLY': 'YEARLY'})
 
     def __new__(cls, value, encoding=DEFAULT_ENCODING):
-        value = to_unicode(value, encoding=encoding)
-        self = super(vFrequency, cls).__new__(cls, value)
-        if self not in vFrequency.frequencies:
-            raise ValueError('Expected frequency, got: %s' % self)
-        self.params = Parameters()
-        return self
+        """TODO: Implement this function"""
+        pass
 
     def to_ical(self):
-        return self.encode(DEFAULT_ENCODING).upper()
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def from_ical(cls, ical):
-        try:
-            return cls(ical.upper())
-        except:
-            raise ValueError('Expected frequency, got: %s' % ical)
+        """TODO: Implement this function"""
+        pass
 
 
 class vRecur(CaselessDict):
