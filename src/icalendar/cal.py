@@ -522,56 +522,8 @@ class Timezone(Component):
         :param zone: the name of the zone, used for constructing a TZNAME if
                      this component has none
         """
-        try:
-            tzname = str(component['TZNAME'])
-        except KeyError:
-            tzname = '{0}_{1}'.format(
-                zone,
-                component['DTSTART'].to_ical().decode('utf-8')
-            )
-        offsetfrom = component['TZOFFSETFROM'].td
-        offsetto = component['TZOFFSETTO'].td
-        dtstart = component['DTSTART'].dt
-
-        # offsets need to be rounded to the next minute, we might loose up
-        # to 30 seconds accuracy, but it can't be helped (datetime
-        # supposedly cannot handle smaller offsets)
-        offsetto_s = int((offsetto.seconds + 30) / 60) * 60
-        offsetto = timedelta(days=offsetto.days, seconds=offsetto_s)
-        offsetfrom_s = int((offsetfrom.seconds + 30) / 60) * 60
-        offsetfrom = timedelta(days=offsetfrom.days, seconds=offsetfrom_s)
-
-        # expand recurrences
-        if 'RRULE' in component:
-            rrulestr = component['RRULE'].to_ical().decode('utf-8')
-            rrule = dateutil.rrule.rrulestr(rrulestr, dtstart=dtstart)
-            if not set(['UNTIL', 'COUNT']).intersection(
-                    component['RRULE'].keys()):
-                # pytz.timezones don't know any transition dates after 2038
-                # either
-                rrule._until = datetime(2038, 12, 31)
-            elif rrule._until.tzinfo:
-                rrule._until = rrule._until.replace(tzinfo=None)
-            transtimes = rrule
-        # or rdates
-        elif 'RDATE' in component:
-            if not isinstance(component['RDATE'], list):
-                rdates = [component['RDATE']]
-            else:
-                rdates = component['RDATE']
-            transtimes = [dtstart] + [leaf.dt for tree in rdates for
-                                      leaf in tree.dts]
-        else:
-            transtimes = [dtstart]
-
-        transitions = [(transtime, offsetfrom, offsetto, tzname) for
-                       transtime in set(transtimes)]
-
-        if component.name == 'STANDARD':
-            is_dst = 0
-        elif component.name == 'DAYLIGHT':
-            is_dst = 1
-        return is_dst, transitions
+        """TODO: Implement this function"""
+        pass
 
     def to_tz(self):
         """convert this VTIMEZONE component to a pytz.timezone object

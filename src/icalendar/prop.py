@@ -612,33 +612,16 @@ class vFrequency(compat.unicode_type):
 class vRecur(CaselessDict):
     """Recurrence definition.
     """
-
-    frequencies = ["SECONDLY", "MINUTELY", "HOURLY", "DAILY", "WEEKLY",
-                   "MONTHLY", "YEARLY"]
-
-    # Mac iCal ignores RRULEs where FREQ is not the first rule part.
-    # Sorts parts according to the order listed in RFC 5545, section 3.3.10.
-    canonical_order = ("FREQ", "UNTIL", "COUNT", "INTERVAL",
-                       "BYSECOND", "BYMINUTE", "BYHOUR", "BYDAY",
-                       "BYMONTHDAY", "BYYEARDAY", "BYWEEKNO", "BYMONTH",
-                       "BYSETPOS", "WKST")
-
-    types = CaselessDict({
-        'COUNT': vInt,
-        'INTERVAL': vInt,
-        'BYSECOND': vInt,
-        'BYMINUTE': vInt,
-        'BYHOUR': vInt,
-        'BYWEEKNO': vInt,
-        'BYMONTHDAY': vInt,
-        'BYYEARDAY': vInt,
-        'BYMONTH': vInt,
-        'UNTIL': vDDDTypes,
-        'BYSETPOS': vInt,
-        'WKST': vWeekday,
-        'BYDAY': vWeekday,
-        'FREQ': vFrequency,
-    })
+    frequencies = ['SECONDLY', 'MINUTELY', 'HOURLY', 'DAILY', 'WEEKLY',
+        'MONTHLY', 'YEARLY']
+    canonical_order = ('FREQ', 'UNTIL', 'COUNT', 'INTERVAL', 'BYSECOND',
+        'BYMINUTE', 'BYHOUR', 'BYDAY', 'BYMONTHDAY', 'BYYEARDAY',
+        'BYWEEKNO', 'BYMONTH', 'BYSETPOS', 'WKST')
+    types = CaselessDict({'COUNT': vInt, 'INTERVAL': vInt, 'BYSECOND': vInt,
+        'BYMINUTE': vInt, 'BYHOUR': vInt, 'BYWEEKNO': vInt, 'BYMONTHDAY':
+        vInt, 'BYYEARDAY': vInt, 'BYMONTH': vInt, 'UNTIL': vDDDTypes,
+        'BYSETPOS': vInt, 'WKST': vWeekday, 'BYDAY': vWeekday, 'FREQ':
+        vFrequency})
 
     def __init__(self, *args, **kwargs):
         super(vRecur, self).__init__(*args, **kwargs)
@@ -646,41 +629,71 @@ class vRecur(CaselessDict):
 
     def to_ical(self):
         result = []
-        for key, vals in self.sorted_items():
-            typ = self.types[key]
-            if not isinstance(vals, SEQUENCE_TYPES):
-                vals = [vals]
-            vals = b','.join(typ(val).to_ical() for val in vals)
-
-            # CaselessDict keys are always unicode
-            key = key.encode(DEFAULT_ENCODING)
-            result.append(key + b'=' + vals)
-
-        return b';'.join(result)
+        # Process items in canonical order
+        for key in self.canonical_order:
+            if key in self:
+                value = self[key]
+                if isinstance(value, list):
+                    value_str = ','.join(compat.unicode_type(v) for v in value)
+                else:
+                    value_str = compat.unicode_type(value)
+                result.append('%s=%s' % (key, value_str))
+        
+        # Add any remaining items not in canonical order
+        for key, value in self.items():
+            if key not in self.canonical_order:
+                if isinstance(value, list):
+                    value_str = ','.join(compat.unicode_type(v) for v in value)
+                else:
+                    value_str = compat.unicode_type(value)
+                result.append('%s=%s' % (key, value_str))
+        
+        return ';'.join(result).encode('utf-8')
 
     @classmethod
     def parse_type(cls, key, values):
-        # integers
-        parser = cls.types.get(key, vText)
-        return [parser.from_ical(v) for v in values.split(',')]
+        if key in cls.types:
+            type_class = cls.types[key]
+            if key in ('BYDAY', 'BYMONTH', 'BYMONTHDAY', 'BYYEARDAY', 
+                      'BYWEEKNO', 'BYHOUR', 'BYMINUTE', 'BYSECOND', 'BYSETPOS'):
+                # These can be lists
+                if isinstance(values, list):
+                    return [type_class(v) for v in values]
+                else:
+                    # Single value that might be comma-separated
+                    if ',' in compat.unicode_type(values):
+                        return [type_class(v.strip()) for v in compat.unicode_type(values).split(',')]
+                    else:
+                        return type_class(values)
+            else:
+                return type_class(values)
+        return values
 
     @classmethod
     def from_ical(cls, ical):
         if isinstance(ical, cls):
             return ical
-        try:
-            recur = cls()
-            for pairs in ical.split(';'):
-                try:
-                    key, vals = pairs.split('=')
-                except ValueError:
-                    # E.g. incorrect trailing semicolon, like (issue #157):
-                    # FREQ=YEARLY;BYMONTH=11;BYDAY=1SU;
-                    continue
-                recur[key] = cls.parse_type(key, vals)
-            return dict(recur)
-        except:
-            raise ValueError('Error in recurrence rule: %s' % ical)
+        
+        result = cls()
+        for pair in ical.split(';'):
+            if '=' in pair:
+                key, value = pair.split('=', 1)
+                key = key.upper()
+                
+                # Handle comma-separated values
+                if ',' in value:
+                    values = [v.strip() for v in value.split(',')]
+                else:
+                    values = value
+                
+                parsed_value = cls.parse_type(key, values)
+                result[key] = parsed_value
+        
+        # Validate that FREQ is present
+        if 'FREQ' not in result:
+            raise ValueError('FREQ is required in recurrence rule')
+            
+        return result
 
 
 class vText(compat.unicode_type):
