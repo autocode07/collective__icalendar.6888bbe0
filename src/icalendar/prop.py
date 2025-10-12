@@ -160,7 +160,27 @@ class vBoolean(int):
     BOOL_MAP = CaselessDict({'true': True, 'false': False})
 
     def __new__(cls, *args, **kwargs):
-        self = super(vBoolean, cls).__new__(cls, *args, **kwargs)
+        if not args:
+            # Default to False if no arguments provided
+            value = False
+        else:
+            arg = args[0]
+            if isinstance(arg, bool):
+                value = arg
+            elif isinstance(arg, (str, compat.unicode_type)):
+                # Try to look up in BOOL_MAP
+                try:
+                    value = cls.BOOL_MAP[arg]
+                except KeyError:
+                    raise ValueError("Expected 'TRUE' or 'FALSE'. Got %s" % arg)
+            elif isinstance(arg, int):
+                value = bool(arg)
+            else:
+                # Try to convert to bool
+                value = bool(arg)
+    
+        # Create the instance using the parent's __new__
+        self = super(vBoolean, cls).__new__(cls, int(value))
         self.params = Parameters()
         return self
 

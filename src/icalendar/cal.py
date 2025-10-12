@@ -402,8 +402,8 @@ class Component(CaselessDict):
     def content_line(self, name, value, sorted=True):
         """Returns property as content line.
         """
-        params = getattr(value, 'params', Parameters())
-        return Contentline.from_parts(name, params, value, sorted=sorted)
+        """TODO: Implement this function"""
+        pass
 
     def content_lines(self, sorted=True):
         """Converts the Component and subcomponents into content lines.
