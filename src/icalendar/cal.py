@@ -172,37 +172,24 @@ class Component(CaselessDict):
 
         :returns: None
         """
-        if isinstance(value, datetime) and\
-                name.lower() in ('dtstamp', 'created', 'last-modified'):
-            # RFC expects UTC for those... force value conversion.
-            if getattr(value, 'tzinfo', False) and value.tzinfo is not None:
-                value = value.astimezone(pytz.utc)
-            else:
-                # assume UTC for naive datetime instances
-                value = pytz.utc.localize(value)
-
-        # encode value
-        if encode and isinstance(value, list) \
-                and name.lower() not in ['rdate', 'exdate']:
-            # Individually convert each value to an ical type except rdate and
-            # exdate, where lists of dates might be passed to vDDDLists.
-            value = [self._encode(name, v, parameters, encode) for v in value]
-        else:
+        # Encode the value if requested
+        if encode:
             value = self._encode(name, value, parameters, encode)
-
-        # set value
+    
+        # Convert name to uppercase for consistency
+        name = name.upper()
+    
+        # Check if property already exists
         if name in self:
-            # If property already exists, append it.
-            oldval = self[name]
-            if isinstance(oldval, list):
-                if isinstance(value, list):
-                    value = oldval + value
-                else:
-                    oldval.append(value)
-                    value = oldval
-            else:
-                value = [oldval, value]
-        self[name] = value
+            existing = self[name]
+            # If it's not already a list, convert it to one
+            if not isinstance(existing, list):
+                self[name] = [existing]
+            # Add the new value to the list
+            self[name].append(value)
+        else:
+            # Property doesn't exist yet, just set it
+            self[name] = value
 
     def _decode(self, name, value):
         """Internal for decoding property values.
