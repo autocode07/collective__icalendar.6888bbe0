@@ -222,37 +222,56 @@ class Parameters(CaselessDict):
     @classmethod
     def from_ical(cls, st, strict=False):
         """Parses the parameter format from ical text format."""
-
-        # parse into strings
+        if not st:
+            return cls()
+    
         result = cls()
-        for param in q_split(st, ';'):
-            try:
-                key, val = q_split(param, '=')
-                validate_token(key)
-                # Property parameter values that are not in quoted
-                # strings are case insensitive.
-                vals = []
-                for v in q_split(val, ','):
-                    if v.startswith('"') and v.endswith('"'):
-                        v = v.strip('"')
-                        validate_param_value(v, quoted=True)
-                        vals.append(v)
-                    else:
-                        validate_param_value(v, quoted=False)
-                        if strict:
-                            vals.append(v.upper())
-                        else:
-                            vals.append(v)
-                if not vals:
-                    result[key] = val
-                else:
-                    if len(vals) == 1:
-                        result[key] = vals[0]
-                    else:
-                        result[key] = vals
-            except ValueError as exc:
-                raise ValueError('%r is not a valid parameter string: %s'
-                                 % (param, exc))
+    
+        # Split on semicolons, but be careful of quoted values
+        params = q_split(st, ';')
+    
+        for param in params:
+            if not param:
+                continue
+            
+            if '=' not in param:
+                if strict:
+                    raise ValueError("Invalid parameter format: %s" % param)
+                continue
+            
+            # Split on first = only
+            key, value = param.split('=', 1)
+            key = key.strip()
+            value = value.strip()
+        
+            if not key:
+                if strict:
+                    raise ValueError("Empty parameter name")
+                continue
+            
+            # Validate parameter name if strict
+            if strict:
+                try:
+                    validate_token(key)
+                except ValueError:
+                    raise ValueError("Invalid parameter name: %s" % key)
+        
+            # Handle quoted values
+            if value.startswith('"') and value.endswith('"') and len(value) > 1:
+                value = value[1:-1]  # Remove quotes
+                if strict:
+                    validate_param_value(value, quoted=True)
+            else:
+                if strict and value:
+                    validate_param_value(value, quoted=False)
+        
+            # Check if value contains commas (multiple values)
+            if ',' in value:
+                # Split on commas, handling quotes
+                value = q_split(value, ',')
+        
+            result[key] = value
+    
         return result
 
 
