@@ -599,7 +599,8 @@ class vFrequency(compat.unicode_type):
         return self
 
     def to_ical(self):
-        return self.encode(DEFAULT_ENCODING).upper()
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def from_ical(cls, ical):
