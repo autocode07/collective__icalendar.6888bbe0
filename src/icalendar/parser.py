@@ -152,20 +152,27 @@ def dquote(val):
 def q_split(st, sep=','):
     """Splits a string on char, taking double (q)uotes into considderation.
     """
-    result = []
-    cursor = 0
-    length = len(st)
-    inquote = 0
-    for i in range(length):
-        ch = st[i]
-        if ch == '"':
-            inquote = not inquote
-        if not inquote and ch == sep:
-            result.append(st[cursor:i])
-            cursor = i + 1
-        if i + 1 == length:
-            result.append(st[cursor:])
-    return result
+    if not st:
+        return ['']
+    
+    parts = []
+    current_part = ''
+    in_quotes = False
+    
+    for char in st:
+        if char == '"':
+            in_quotes = not in_quotes
+            current_part += char
+        elif char == sep and not in_quotes:
+            parts.append(current_part)
+            current_part = ''
+        else:
+            current_part += char
+    
+    # Add the last part
+    parts.append(current_part)
+    
+    return parts
 
 
 def q_join(lst, sep=','):
