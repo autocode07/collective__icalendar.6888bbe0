@@ -402,8 +402,14 @@ class Component(CaselessDict):
     def content_line(self, name, value, sorted=True):
         """Returns property as content line.
         """
+        # Get the iCalendar string representation of the value
+        ical_value = value.to_ical()
+    
+        # Extract parameters if they exist
         params = getattr(value, 'params', Parameters())
-        return Contentline.from_parts(name, params, value, sorted=sorted)
+    
+        # Create and return the content line
+        return Contentline.from_parts((name, params, ical_value))
 
     def content_lines(self, sorted=True):
         """Converts the Component and subcomponents into content lines.
