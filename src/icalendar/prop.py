@@ -137,21 +137,29 @@ class vBinary(object):
     """
 
     def __init__(self, obj):
-        self.obj = to_unicode(obj)
-        self.params = Parameters(encoding='BASE64', value="BINARY")
+        """Initialize with binary data."""
+        if isinstance(obj, compat.unicode_type):
+            obj = obj.encode('utf-8')
+        elif not isinstance(obj, bytes):
+            # Try to convert to bytes if it's not already
+            obj = bytes(obj)
+        self.obj = obj
+        self.params = Parameters()
 
     def __repr__(self):
-        return "vBinary('%s')" % self.to_ical()
+        """Return string representation."""
+        return "vBinary('%s')" % base64.b64encode(self.obj).decode('ascii')
 
     def to_ical(self):
-        return binascii.b2a_base64(self.obj.encode('utf-8'))[:-1]
+        """Encode binary data as base64."""
+        return base64.b64encode(self.obj)
 
     @staticmethod
     def from_ical(ical):
-        try:
-            return base64.b64decode(ical)
-        except UnicodeError:
-            raise ValueError('Not valid base 64 encoding.')
+        """Decode base64 data back to binary."""
+        if isinstance(ical, compat.unicode_type):
+            ical = ical.encode('ascii')
+        return base64.b64decode(ical)
 
 
 class vBoolean(int):
