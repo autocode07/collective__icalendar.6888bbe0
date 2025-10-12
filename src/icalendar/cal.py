@@ -464,21 +464,16 @@ class Event(Component):
 
 
 class Todo(Component):
-
     name = 'VTODO'
-
     required = ('UID',)
-    singletons = (
-        'CLASS', 'COMPLETED', 'CREATED', 'DESCRIPTION', 'DTSTAMP', 'DTSTART',
-        'GEO', 'LAST-MODIFIED', 'LOCATION', 'ORGANIZER', 'PERCENT-COMPLETE',
-        'PRIORITY', 'RECURRENCE-ID', 'SEQUENCE', 'STATUS', 'SUMMARY', 'UID',
-        'URL', 'DUE', 'DURATION',
-    )
-    exclusive = ('DUE', 'DURATION',)
-    multiple = (
-        'ATTACH', 'ATTENDEE', 'CATEGORIES', 'COMMENT', 'CONTACT', 'EXDATE',
-        'EXRULE', 'RSTATUS', 'RELATED', 'RESOURCES', 'RDATE', 'RRULE'
-    )
+    singletons = ('CLASS', 'COMPLETED', 'CREATED', 'DESCRIPTION', 'DTSTAMP',
+        'DTSTART', 'GEO', 'LAST-MODIFIED', 'LOCATION', 'ORGANIZER',
+        'PERCENT-COMPLETE', 'PRIORITY', 'RECURRENCE-ID', 'SEQUENCE',
+        'STATUS', 'SUMMARY', 'UID', 'URL', 'DUE', 'DURATION')
+    exclusive = ('DUE', 'DURATION')
+    multiple = ('ATTACH', 'ATTENDEE', 'CATEGORIES', 'COMMENT', 'CONTACT',
+        'EXDATE', 'EXRULE', 'RSTATUS', 'RELATED', 'RESOURCES', 'RDATE', 'RRULE'
+        )
 
 
 class Journal(Component):
