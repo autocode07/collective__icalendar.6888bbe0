@@ -101,7 +101,7 @@ class CaselessDict(OrderedDict):
         """Sorts keys according to the canonical_order for the derived class.
         Keys not specified in canonical_order will appear at the end.
         """
-        return canonsort_keys(self.keys(), self.canonical_order)
+        return canonsort_keys(list(self.keys()), self.canonical_order)
 
     def sorted_items(self):
         """Sorts items according to the canonical_order for the derived class.
