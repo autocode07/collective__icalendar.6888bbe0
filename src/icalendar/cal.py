@@ -225,19 +225,16 @@ class Component(CaselessDict):
     def decoded(self, name, default=_marker):
         """Returns decoded value of property.
         """
-        # XXX: fail. what's this function supposed to do in the end?
-        # -rnix
-
         if name in self:
             value = self[name]
             if isinstance(value, list):
                 return [self._decode(name, v) for v in value]
-            return self._decode(name, value)
-        else:
-            if default is _marker:
-                raise KeyError(name)
             else:
-                return default
+                return self._decode(name, value)
+        elif default is not _marker:
+            return default
+        else:
+            raise KeyError(name)
 
     ########################################################################
     # Inline values. A few properties have multiple values inlined in in one
