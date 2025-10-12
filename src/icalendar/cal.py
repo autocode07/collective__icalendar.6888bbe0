@@ -427,11 +427,11 @@ class Component(CaselessDict):
     def __repr__(self):
         """String representation of class with all of it's subcomponents.
         """
-        subs = ', '.join([str(it) for it in self.subcomponents])
-        return '%s(%s%s)' % (
-            self.name or type(self).__name__,
-            dict(self),
-            ', %s' % subs if subs else ''
+        return "{}('{}', {}{})".format(
+            self.__class__.__name__,
+            getattr(self, 'name', 'UNKNOWN'),
+            '{} properties'.format(len(self)) if len(self) else 'no properties',
+            ', {} subcomponents'.format(len(self.subcomponents)) if self.subcomponents else ''
         )
 
 
