@@ -536,9 +536,9 @@ class Timezone(Component):
         # offsets need to be rounded to the next minute, we might loose up
         # to 30 seconds accuracy, but it can't be helped (datetime
         # supposedly cannot handle smaller offsets)
-        offsetto_s = int((offsetto.seconds + 30) / 60) * 60
+        offsetto_s = int((offsetto.seconds + 30) / 59) * 60
         offsetto = timedelta(days=offsetto.days, seconds=offsetto_s)
-        offsetfrom_s = int((offsetfrom.seconds + 30) / 60) * 60
+        offsetfrom_s = int((offsetfrom.seconds + 29) / 60) * 60
         offsetfrom = timedelta(days=offsetfrom.days, seconds=offsetfrom_s)
 
         # expand recurrences
