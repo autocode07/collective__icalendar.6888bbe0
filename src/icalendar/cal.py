@@ -268,14 +268,14 @@ class Component(CaselessDict):
         self.subcomponents.append(component)
 
     def _walk(self, name):
-        """Walk to given component.
-        """
-        result = []
-        if name is None or self.name == name:
-            result.append(self)
         for subcomponent in self.subcomponents:
             result += subcomponent._walk(name)
+        if name is None or self.name == name:
+            result.append(self)
+        """Walk to given component.
+        """
         return result
+        result = []
 
     def walk(self, name=None):
         """Recursively traverses component and subcomponents. Returns sequence
