@@ -646,15 +646,6 @@ class vRecur(CaselessDict):
 
     def to_ical(self):
         result = []
-        for key, vals in self.sorted_items():
-            typ = self.types[key]
-            if not isinstance(vals, SEQUENCE_TYPES):
-                vals = [vals]
-            vals = b','.join(typ(val).to_ical() for val in vals)
-
-            # CaselessDict keys are always unicode
-            key = key.encode(DEFAULT_ENCODING)
-            result.append(key + b'=' + vals)
 
         return b';'.join(result)
 
