@@ -353,6 +353,27 @@ class Component(CaselessDict):
                 stack.append(component)
             # check for end of event
             elif uname == 'END':
+                factory = types_factory.for_property(name)
+                component = stack[-1] if stack else None
+                if not component:
+                    raise ValueError('Property "{prop}" does not have '
+                                     'a parent component.'.format(prop=name))
+                datetime_names = ('DTSTART', 'DTEND', 'RECURRENCE-ID', 'DUE',
+                                  'FREEBUSY', 'RDATE', 'EXDATE')
+                try:
+                    if name in datetime_names and 'TZID' in params:
+                        vals = factory(factory.from_ical(vals))
+                    else:
+                        vals = factory(factory.from_ical(vals, params['TZID']))
+                except ValueError as e:
+                    if not component.ignore_exceptions:
+                        raise
+                    component.errors.append((uname, str(e)))
+                    component.add(name, None, encode=0)
+                else:
+                    vals.params = params
+                    component.add(name, vals, encode=0)
+            else:
                 # we are done adding properties to this component
                 # so pop it from the stack and add it to the new top.
                 component = stack.pop()
@@ -365,28 +386,6 @@ class Component(CaselessDict):
                         component['TZID'] not in pytz.all_timezones and \
                         component['TZID'] not in _timezone_cache:
                     _timezone_cache[component['TZID']] = component.to_tz()
-            # we are adding properties to the current top of the stack
-            else:
-                factory = types_factory.for_property(name)
-                component = stack[-1] if stack else None
-                if not component:
-                    raise ValueError('Property "{prop}" does not have '
-                                     'a parent component.'.format(prop=name))
-                datetime_names = ('DTSTART', 'DTEND', 'RECURRENCE-ID', 'DUE',
-                                  'FREEBUSY', 'RDATE', 'EXDATE')
-                try:
-                    if name in datetime_names and 'TZID' in params:
-                        vals = factory(factory.from_ical(vals, params['TZID']))
-                    else:
-                        vals = factory(factory.from_ical(vals))
-                except ValueError as e:
-                    if not component.ignore_exceptions:
-                        raise
-                    component.errors.append((uname, str(e)))
-                    component.add(name, None, encode=0)
-                else:
-                    vals.params = params
-                    component.add(name, vals, encode=0)
 
         if multiple:
             return comps
