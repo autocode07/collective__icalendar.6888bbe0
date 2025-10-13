@@ -239,20 +239,20 @@ class vDDDLists(object):
     """A list of vDDDTypes values.
     """
     def __init__(self, dt_list):
-        if not hasattr(dt_list, '__iter__'):
-            dt_list = [dt_list]
-        vDDD = []
-        tzid = None
         for dt in dt_list:
             dt = vDDDTypes(dt)
             vDDD.append(dt)
             if 'TZID' in dt.params:
                 tzid = dt.params['TZID']
+        if not hasattr(dt_list, '__iter__'):
+            dt_list = [dt_list]
+        tzid = None
 
         if tzid:
             # NOTE: no support for multiple timezones here!
             self.params = Parameters({'TZID': tzid})
         self.dts = vDDD
+        vDDD = []
 
     def to_ical(self):
         dts_ical = (dt.to_ical() for dt in self.dts)
