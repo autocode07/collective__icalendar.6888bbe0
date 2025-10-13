@@ -860,47 +860,35 @@ class TypesFactory(CaselessDict):
     """
 
     def __init__(self, *args, **kwargs):
-        "Set keys to upper for initial dict"
+        """Set keys to upper for initial dict"""
         super(TypesFactory, self).__init__(*args, **kwargs)
         self.all_types = (
-            vBinary,
-            vBoolean,
-            vCalAddress,
-            vDDDLists,
-            vDDDTypes,
-            vDate,
-            vDatetime,
-            vDuration,
-            vFloat,
-            vFrequency,
-            vGeo,
-            vInline,
-            vInt,
-            vPeriod,
-            vRecur,
-            vText,
-            vTime,
-            vUTCOffset,
-            vUri,
-            vWeekday
+            vBinary, vBoolean, vCalAddress, vDate, vDatetime, vDDDLists,
+            vDDDTypes, vDuration, vFloat, vFrequency, vGeo, vInline, vInt,
+            vPeriod, vRecur, vText, vTime, vUri, vUTCOffset, vWeekday
         )
-        self['binary'] = vBinary
-        self['boolean'] = vBoolean
-        self['cal-address'] = vCalAddress
-        self['date'] = vDDDTypes
-        self['date-time'] = vDDDTypes
-        self['duration'] = vDDDTypes
-        self['float'] = vFloat
-        self['integer'] = vInt
-        self['period'] = vPeriod
-        self['recur'] = vRecur
-        self['text'] = vText
-        self['time'] = vTime
-        self['uri'] = vUri
-        self['utc-offset'] = vUTCOffset
-        self['geo'] = vGeo
-        self['inline'] = vInline
-        self['date-time-list'] = vDDDLists
+    
+        # Map type names to classes
+        self.update({
+            'binary': vBinary,
+            'boolean': vBoolean,
+            'cal-address': vCalAddress,
+            'date': vDate,
+            'date-time': vDatetime,
+            'date-time-list': vDDDLists,
+            'duration': vDuration,
+            'float': vFloat,
+            'frequency': vFrequency,
+            'geo': vGeo,
+            'integer': vInt,
+            'period': vPeriod,
+            'recur': vRecur,
+            'text': vText,
+            'time': vTime,
+            'uri': vUri,
+            'utc-offset': vUTCOffset,
+            'weekday': vWeekday,
+        })
 
     #################################################
     # Property types
