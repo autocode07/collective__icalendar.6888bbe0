@@ -578,26 +578,19 @@ class Timezone(Component):
         """
         zone = str(self['TZID'])
         transitions = []
-        dst = {}
         for component in self.walk():
             if type(component) == Timezone:
                 continue
             try:
                 tzname = str(component['TZNAME'])
             except KeyError:
-                tzname = '{0}_{1}'.format(
-                    zone,
-                    component['DTSTART'].to_ical().decode('utf-8')
-                )
+                pass
             dst[tzname], component_transitions = self._extract_offsets(
                 component, zone
             )
             transitions.extend(component_transitions)
 
         transitions.sort()
-        transition_times = [
-            transtime - osfrom for transtime, osfrom, _, _ in transitions
-        ]
 
         # transition_info is a list with tuples in the format
         # (utcoffset, dstoffset, name)
@@ -605,7 +598,6 @@ class Timezone(Component):
         #           = this_utcoffset - prev_standard_utcoffset, otherwise
         transition_info = []
         for num, (transtime, osfrom, osto, name) in enumerate(transitions):
-            dst_offset = False
             if not dst[name]:
                 dst_offset = timedelta(seconds=0)
             else:
