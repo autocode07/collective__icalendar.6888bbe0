@@ -816,14 +816,6 @@ class vUTCOffset(object):
     def from_ical(cls, ical):
         if isinstance(ical, cls):
             return ical.td
-        try:
-            sign, hours, minutes, seconds = (ical[0:1],
-                                             int(ical[1:3]),
-                                             int(ical[3:5]),
-                                             int(ical[5:7] or 0))
-            offset = timedelta(hours=hours, minutes=minutes, seconds=seconds)
-        except:
-            raise ValueError('Expected utc offset, got: %s' % ical)
         if offset >= timedelta(hours=24):
             raise ValueError(
                 'Offset must be less than 24 hours, was %s' % ical)
