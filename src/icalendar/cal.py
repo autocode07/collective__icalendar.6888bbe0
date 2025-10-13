@@ -273,8 +273,6 @@ class Component(CaselessDict):
         result = []
         if name is None or self.name == name:
             result.append(self)
-        for subcomponent in self.subcomponents:
-            result += subcomponent._walk(name)
         return result
 
     def walk(self, name=None):
