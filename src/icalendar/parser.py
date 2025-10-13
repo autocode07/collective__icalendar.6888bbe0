@@ -313,38 +313,38 @@ class Contentline(compat.unicode_type):
     def parts(self):
         """Split the content line up into (name, parameters, values) parts.
         """
-        try:
-            st = escape_string(self)
-            name_split = None
-            value_split = None
-            in_quotes = False
-            for i, ch in enumerate(st):
-                if not in_quotes:
-                    if ch in ':;' and not name_split:
-                        name_split = i
-                    if ch == ':' and not value_split:
-                        value_split = i
-                if ch == '"':
-                    in_quotes = not in_quotes
-            name = unescape_string(st[:name_split])
-            if not name:
-                raise ValueError('Key name is required')
-            validate_token(name)
-            if not name_split or name_split + 1 == value_split:
-                raise ValueError('Invalid content line')
-            params = Parameters.from_ical(st[name_split + 1: value_split],
-                                          strict=self.strict)
-            params = Parameters(
-                (unescape_string(key), unescape_list_or_string(value))
-                for key, value in compat.iteritems(params)
-            )
-            values = unescape_string(st[value_split + 1:])
-            return (name, params, values)
-        except ValueError as exc:
-            raise ValueError(
-                u"Content line could not be parsed into parts: '%s': %s"
-                % (self, exc)
-            )
+        # Find the first unquoted colon that separates name/params from value
+        st = self
+        inquote = False
+        colon_pos = -1
+    
+        for i, char in enumerate(st):
+            if char == '"':
+                inquote = not inquote
+            elif char == ':' and not inquote:
+                colon_pos = i
+                break
+    
+        if colon_pos == -1:
+            raise ValueError("Content line must contain a colon separator")
+    
+        # Split into name/params part and value part
+        name_params_part = st[:colon_pos]
+        values = st[colon_pos + 1:]
+    
+        # Split name and parameters
+        if ';' in name_params_part:
+            # Has parameters
+            parts_list = q_split(name_params_part, ';')
+            name = parts_list[0]
+            param_string = ';'.join(parts_list[1:])
+            params = Parameters.from_ical(param_string, strict=self.strict)
+        else:
+            # No parameters
+            name = name_params_part
+            params = Parameters()
+    
+        return (name, params, values)
 
     @classmethod
     def from_ical(cls, ical, strict=False):
