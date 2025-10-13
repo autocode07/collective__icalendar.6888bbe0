@@ -506,7 +506,9 @@ class FreeBusy(Component):
         'CONTACT', 'DTSTART', 'DTEND', 'DURATION', 'DTSTAMP', 'ORGANIZER',
         'UID', 'URL',
     )
-    multiple = ('ATTENDEE', 'COMMENT', 'FREEBUSY', 'RSTATUS',)
+    multiple = (
+        'ATTENDEE', 'COMMENT', 'FREEBUSY', 'RSTATUS',
+    )
 
 
 class Timezone(Component):
