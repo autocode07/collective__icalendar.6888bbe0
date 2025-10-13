@@ -32,16 +32,22 @@ class ComponentFactory(CaselessDict):
     def __init__(self, *args, **kwargs):
         """Set keys to upper for initial dict.
         """
-        super(ComponentFactory, self).__init__(*args, **kwargs)
-        self['VEVENT'] = Event
-        self['VTODO'] = Todo
-        self['VJOURNAL'] = Journal
-        self['VFREEBUSY'] = FreeBusy
-        self['VTIMEZONE'] = Timezone
-        self['STANDARD'] = TimezoneStandard
-        self['DAYLIGHT'] = TimezoneDaylight
-        self['VALARM'] = Alarm
-        self['VCALENDAR'] = Calendar
+        if args:
+            # If there's a positional argument (likely a dict or iterable of key-value pairs)
+            if len(args) == 1 and hasattr(args[0], 'items'):
+                # It's a dictionary-like object
+                upper_dict = {k.upper() if isinstance(k, str) else k: v for k, v in args[0].items()}
+                super().__init__(upper_dict)
+            else:
+                # It's an iterable of key-value pairs
+                upper_pairs = [(k.upper() if isinstance(k, str) else k, v) for k, v in args[0]]
+                super().__init__(upper_pairs)
+        else:
+            super().__init__()
+    
+        # Handle keyword arguments by converting keys to uppercase
+        for k, v in kwargs.items():
+            self[k.upper() if isinstance(k, str) else k] = v
 
 
 # These Properties have multiple property values inlined in one propertyline
