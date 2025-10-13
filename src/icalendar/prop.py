@@ -379,10 +379,6 @@ class vDatetime(object):
             dt.minute,
             dt.second
         )
-        if tzid == 'UTC':
-            s += "Z"
-        elif tzid:
-            self.params.update({'TZID': tzid})
         return s.encode('utf-8')
 
     @staticmethod
