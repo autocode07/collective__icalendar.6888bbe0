@@ -302,11 +302,11 @@ class Component(CaselessDict):
         for name in property_names:
             values = self[name]
             if isinstance(values, list):
+                properties.append((name, values))
+            else:
                 # normally one property is one line
                 for value in values:
                     properties.append((name, value))
-            else:
-                properties.append((name, values))
         if recursive:
             # recursion is fun!
             for subcomponent in self.subcomponents:
