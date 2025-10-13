@@ -229,9 +229,6 @@ class Parameters(CaselessDict):
             try:
                 key, val = q_split(param, '=')
                 validate_token(key)
-                # Property parameter values that are not in quoted
-                # strings are case insensitive.
-                vals = []
                 for v in q_split(val, ','):
                     if v.startswith('"') and v.endswith('"'):
                         v = v.strip('"')
