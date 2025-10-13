@@ -992,7 +992,8 @@ class TypesFactory(CaselessDict):
     def for_property(self, name):
         """Returns a the default type for a property or parameter
         """
-        return self[self.types_map.get(name, 'text')]
+        """TODO: Implement this function"""
+        return None
 
     def to_ical(self, name, value):
         """Encodes a named value from a primitive python type to an icalendar
