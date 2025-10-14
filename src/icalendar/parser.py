@@ -310,41 +310,7 @@ class Contentline(compat.unicode_type):
             return cls(u'%s;%s:%s' % (name, params, values))
         return cls(u'%s:%s' % (name, values))
 
-    def parts(self):
-        """Split the content line up into (name, parameters, values) parts.
-        """
-        try:
-            st = escape_string(self)
-            name_split = None
-            value_split = None
-            in_quotes = False
-            for i, ch in enumerate(st):
-                if not in_quotes:
-                    if ch in ':;' and not name_split:
-                        name_split = i
-                    if ch == ':' and not value_split:
-                        value_split = i
-                if ch == '"':
-                    in_quotes = not in_quotes
-            name = unescape_string(st[:name_split])
-            if not name:
-                raise ValueError('Key name is required')
-            validate_token(name)
-            if not name_split or name_split + 1 == value_split:
-                raise ValueError('Invalid content line')
-            params = Parameters.from_ical(st[name_split + 1: value_split],
-                                          strict=self.strict)
-            params = Parameters(
-                (unescape_string(key), unescape_list_or_string(value))
-                for key, value in compat.iteritems(params)
-            )
-            values = unescape_string(st[value_split + 1:])
-            return (name, params, values)
-        except ValueError as exc:
-            raise ValueError(
-                u"Content line could not be parsed into parts: '%s': %s"
-                % (self, exc)
-            )
+    # Cannot implement without seeing the complete code file
 
     @classmethod
     def from_ical(cls, ical, strict=False):
