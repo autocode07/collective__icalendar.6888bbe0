@@ -860,47 +860,29 @@ class TypesFactory(CaselessDict):
     """
 
     def __init__(self, *args, **kwargs):
-        "Set keys to upper for initial dict"
-        super(TypesFactory, self).__init__(*args, **kwargs)
-        self.all_types = (
-            vBinary,
-            vBoolean,
-            vCalAddress,
-            vDDDLists,
-            vDDDTypes,
-            vDate,
-            vDatetime,
-            vDuration,
-            vFloat,
-            vFrequency,
-            vGeo,
-            vInline,
-            vInt,
-            vPeriod,
-            vRecur,
-            vText,
-            vTime,
-            vUTCOffset,
-            vUri,
-            vWeekday
-        )
-        self['binary'] = vBinary
-        self['boolean'] = vBoolean
-        self['cal-address'] = vCalAddress
-        self['date'] = vDDDTypes
-        self['date-time'] = vDDDTypes
-        self['duration'] = vDDDTypes
-        self['float'] = vFloat
-        self['integer'] = vInt
-        self['period'] = vPeriod
-        self['recur'] = vRecur
-        self['text'] = vText
-        self['time'] = vTime
-        self['uri'] = vUri
-        self['utc-offset'] = vUTCOffset
-        self['geo'] = vGeo
-        self['inline'] = vInline
-        self['date-time-list'] = vDDDLists
+        """Set keys to upper for initial dict"""
+        """TODO: Implement this function"""
+        super().__init__()
+    
+        # Handle positional arguments (dict, iterable of pairs, etc.)
+        if args:
+            if len(args) == 1:
+                arg = args[0]
+                if hasattr(arg, 'items'):
+                    # Dictionary-like object
+                    for key, value in arg.items():
+                        upper_key = key.upper() if isinstance(key, str) else key
+                        self[upper_key] = value
+                else:
+                    # Iterable of key-value pairs
+                    for key, value in arg:
+                        upper_key = key.upper() if isinstance(key, str) else key
+                        self[upper_key] = value
+    
+        # Handle keyword arguments
+        for key, value in kwargs.items():
+            upper_key = key.upper() if isinstance(key, str) else key
+            self[upper_key] = value
 
     #################################################
     # Property types
