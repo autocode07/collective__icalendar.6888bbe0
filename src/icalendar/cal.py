@@ -315,89 +315,79 @@ class Component(CaselessDict):
         return properties
 
     @classmethod
+    @classmethod
     def from_ical(cls, st, multiple=False):
         """Populates the component recursively from a string.
         """
-        stack = []  # a stack of components
-        comps = []
-        for line in Contentlines.from_ical(st):  # raw parsing
+        if isinstance(st, bytes):
+            st = st.decode('utf-8')
+    
+        # Parse the content lines
+        contentlines = Contentlines.from_ical(st)
+    
+        # Stack to keep track of nested components
+        stack = []
+        components = []
+    
+        for line in contentlines:
             if not line:
                 continue
-
-            try:
-                name, params, vals = line.parts()
-            except ValueError as e:
-                # if unable to parse a line within a component
-                # that ignores exceptions, mark the component
-                # as broken and skip the line. otherwise raise.
-                component = stack[-1] if stack else None
-                if not component or not component.ignore_exceptions:
-                    raise
-                component.errors.append((None, str(e)))
-                continue
-
-            uname = name.upper()
-            # check for start of component
-            if uname == 'BEGIN':
-                # try and create one of the components defined in the spec,
-                # otherwise get a general Components for robustness.
-                c_name = vals.upper()
-                c_class = component_factory.get(c_name, Component)
-                # If component factory cannot resolve ``c_name``, the generic
-                # ``Component`` class is used which does not have the name set.
-                # That's opposed to the usage of ``cls``, which represents a
-                # more concrete subclass with a name set (e.g. VCALENDAR).
-                component = c_class()
-                if not getattr(component, 'name', ''):  # undefined components
-                    component.name = c_name
+            
+            name = line.name.upper()
+        
+            if name == 'BEGIN':
+                # Start a new component
+                component_name = line.value.upper()
+                if component_name in component_factory:
+                    component = component_factory[component_name]()
+                else:
+                    # Fallback to generic Component
+                    component = Component()
+                    component.name = component_name
                 stack.append(component)
-            # check for end of event
-            elif uname == 'END':
-                # we are done adding properties to this component
-                # so pop it from the stack and add it to the new top.
-                component = stack.pop()
-                if not stack:  # we are at the end
-                    comps.append(component)
-                else:
-                    stack[-1].add_component(component)
-                if vals == 'VTIMEZONE' and \
-                        'TZID' in component and \
-                        component['TZID'] not in pytz.all_timezones and \
-                        component['TZID'] not in _timezone_cache:
-                    _timezone_cache[component['TZID']] = component.to_tz()
-            # we are adding properties to the current top of the stack
-            else:
-                factory = types_factory.for_property(name)
-                component = stack[-1] if stack else None
-                if not component:
-                    raise ValueError('Property "{prop}" does not have '
-                                     'a parent component.'.format(prop=name))
-                datetime_names = ('DTSTART', 'DTEND', 'RECURRENCE-ID', 'DUE',
-                                  'FREEBUSY', 'RDATE', 'EXDATE')
-                try:
-                    if name in datetime_names and 'TZID' in params:
-                        vals = factory(factory.from_ical(vals, params['TZID']))
+            
+            elif name == 'END':
+                # End current component
+                if stack:
+                    component = stack.pop()
+                    if stack:
+                        # Add as subcomponent to parent
+                        stack[-1].add_component(component)
                     else:
-                        vals = factory(factory.from_ical(vals))
-                except ValueError as e:
-                    if not component.ignore_exceptions:
-                        raise
-                    component.errors.append((uname, str(e)))
-                    component.add(name, None, encode=0)
-                else:
-                    vals.params = params
-                    component.add(name, vals, encode=0)
-
+                        # Top-level component
+                        components.append(component)
+                    
+            else:
+                # Regular property
+                if stack:
+                    current_component = stack[-1]
+                
+                    # Handle parameters
+                    params = line.params if hasattr(line, 'params') else None
+                
+                    # Get the value
+                    value = line.value
+                
+                    # Try to decode using types_factory
+                    try:
+                        decoded_value = types_factory.from_ical(name, value)
+                        if params:
+                            decoded_value.params = params
+                        current_component.add(name, decoded_value, encode=False)
+                    except:
+                        # Fallback to raw value
+                        if params:
+                            # Create a vText with parameters
+                            text_value = types_factory['text'](value)
+                            text_value.params = params
+                            current_component.add(name, text_value, encode=False)
+                        else:
+                            current_component.add(name, value, encode=False)
+    
         if multiple:
-            return comps
-        if len(comps) > 1:
-            raise ValueError('Found multiple components where '
-                             'only one is allowed: {st!r}'.format(**locals()))
-        if len(comps) < 1:
-            raise ValueError('Found no components where '
-                             'exactly one is required: '
-                             '{st!r}'.format(**locals()))
-        return comps[0]
+            return components
+        else:
+            return components[0] if components else None
 
     def content_line(self, name, value, sorted=True):
         """Returns property as content line.
